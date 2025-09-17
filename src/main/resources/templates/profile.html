@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HRA Profile</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link href="/styles/bootstrap-theme-override.css" rel="stylesheet">
+    <link href="/styles/more-styling.css" rel="stylesheet">
+</head>
+<body>
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-light bg-light fixed-top">
+    <div class="container-fluid">
+        <button class="btn btn-outline-primary sidebar-toggler me-2" id="sidebarToggle">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <a class="navbar-brand fw-bold fs-2" href="#">HRA</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item" ><a class="nav-link" href="/profile" th:title="${profile == null} ? 'Update your profile' : null">
+                    <span th:if="${profile == null}"><i class="bi bi-exclamation-circle-fill text-danger ms-2 me-2"></i></span>
+                    PROFILE<i class="bi bi-person-circle ms-2"></i></a>
+                </li>
+                <li class="nav-item"><a class="nav-link" href="/logout">LOGOUT<i class="bi bi-box-arrow-right ms-2"></i></a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Sidebar -->
+<aside class="sidebar bg-dark-subtle rounded-3" id="sidebarMenu">
+    <div class="d-flex flex-column p-3 pt-4 h-100">
+        <ul class="nav nav-pills flex-column mb-auto fs-5">
+            <li class="nav-item">
+                <a href="/" class="nav-link">
+                    <i class="bi bi-house-door me-2 fs-5"></i>Home
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/servicesdash" class="nav-link">
+                    <i class="bi bi-briefcase me-2 fs-5"></i>Services
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/socialdash" class="nav-link">
+                    <i class="bi bi-chat-dots me-2 fs-5"></i>Social
+                </a>
+            </li>
+        </ul>
+    </div>
+</aside>
+
+<!-- Profile Content -->
+<main class="content-area bg-light min-vh-100 py-5 px-3">
+
+    <div class="container-fluid">
+
+        <div class="dashboard-header bg-primary text-white rounded-3 shadow-sm px-4 py-5 mb-4 d-flex justify-content-between align-items-center">
+            <div>
+                <p class="mb-0">Good Day, Intrepid Investor</p>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <!-- Example: Notifications -->
+                <button class="btn btn-light position-relative">
+                    <i class="bi bi-bell"></i>
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="display: none">
+                3
+            </span>
+                </button>
+                <!-- Example: Messages -->
+                <button class="btn btn-light position-relative">
+                    <i class="bi bi-envelope"></i>
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning" style="display: none">
+                1
+            </span>
+                </button>
+            </div>
+        </div>
+
+
+        <div class="container-fluid">
+            <div class="row justify-content-center">
+                <div class="col-12 col-md-6 mb-4">
+                    <div class="card profile-card shadow-sm p-4">
+                        <div class="d-flex align-items-center">
+                            <img src="/api/v1/profile/photo" alt="Profile Photo" class="profile-photo me-4" style="width: 96px; height: 96px; object-fit: cover; border-radius: 50%;">                            <div>
+                            <th:block th:if="${profile != null}">
+                                <h4 class="fw-bold mb-1" th:text="${#strings.capitalize(firstname)} + ' ' + (${middlename} != null ? ${#strings.capitalize(middlename)} + ' ' : '') + ${#strings.capitalize(lastname)}"></h4>
+                                <p class="text-muted mb-1" th:text="${#strings.capitalize(personalmessage)}"></p>
+                                <p class="mb-2"><i class="bi bi-geo-alt me-2"></i><span th:text="${#strings.capitalize(city)} + ', ' + ${#strings.capitalize(region)} + ', ' + ${#strings.capitalize(country)}"></span></p>
+                            </th:block>
+                            <p class="mb-2"><i class="bi bi-telephone me-2"></i><span th:text="${phoneNumber}"></span></p>
+                            <p class="mb-2"><i class="bi bi-envelope me-2"></i><span th:text="${email}"></span></p>
+                            <button class="btn btn-outline-primary btn-sm me-2"><i class="bi bi-linkedin me-1"></i>Connect</button>
+                            <button class="btn btn-outline-secondary btn-sm"><i class="bi bi-envelope me-1"></i>Message</button>
+                        </div>
+                        </div>
+                        <hr>
+                        <div>
+                            <h6 class="fw-bold">Bio</h6>
+                            <p class="text-muted" th:text="${#strings.capitalize(bio)}"></p>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold">Roles</h6>
+                            <span class="badge bg-primary me-1" th:each="role : ${roles}" th:text="${#strings.capitalize(role)}"></span>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-6 mb-4">
+                    <div class="card profile-card shadow-sm p-4">
+                        <div class="d-flex align-items-center">
+
+
+                            <form method="post" action="/profile/update" enctype="application/x-www-form-urlencoded">
+                                <h4 class="fw-bold mb-1">Update Profile</h4>
+                                <div class="d-flex align-items-center col-md-12 mb-3"><i class="bi bi-card-list me-2"></i><h6 class="fw-bold mb-0 ms-2">Personal Identification Information</h6></div>
+
+                                <div class="row">
+
+                                    <div class="col-md-6 mb-3">
+                                        <label for="firstname" class="form-label">First Name</label>
+                                        <input type="text" class="form-control" id="firstname" name="firstname" required th:value="${firstname}">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="lastname" class="form-label">Last Name</label>
+                                        <input type="text" class="form-control" id="lastname" name="lastname" required th:value="${lastname}">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="middlename" class="form-label">Middle Name</label>
+                                        <input type="text" class="form-control" id="middlename" name="middlename" th:value="${middlename}">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="email" class="form-label">Email</label>
+                                        <input type="email" class="form-control" id="email" name="email" required th:value="${email}">
+                                    </div>
+                                    <div class="d-flex align-items-center col-md-12 mb-3"><i class="bi bi-geo-alt me-2"></i><h6 class="fw-bold mb-0 ms-2">Location and Purpose</h6></div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="country" class="form-label">Country</label>
+                                        <select class="form-select" id="country" name="country" required>
+                                            <option value="">Select Country</option>
+                                            <option value="India" th:selected="${country} == 'India'">India</option>
+                                            <option value="Russia" th:selected="${country} == 'Russia'">Russia</option>
+                                            <option value="USA" th:selected="${country} == 'USA'">USA</option>
+                                            <option value="UK" th:selected="${country} == 'UK'">UK</option>
+                                            <option value="Other" th:selected="${country} == 'Other'">Other</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="region" class="form-label">Region/State</label>
+                                        <input type="text" class="form-control" id="region" name="region" th:value="${region}">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="city" class="form-label">City/Village</label>
+                                        <input type="text" class="form-control" id="city" name="city" th:value="${city}">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="role" class="form-label">Role</label>
+                                        <select class="form-select" id="role" name="role" required>
+                                            <option value="">Select Role</option>
+                                            <option value="Agri-Investor" th:selected="${role} == 'Agri-Investor'">Agri-Investor</option>
+                                            <option value="Exporter" th:selected="${role} == 'Exporter'">Exporter</option>
+                                            <option value="AgriTech" th:selected="${role} == 'AgriTech'" >AgriTech</option>
+                                            <option value="Farmer" th:selected="${role} == 'Farmer'">Farmer</option>
+                                            <option value="Consultant" th:selected="${role} == 'Consultant'">Consultant</option>
+                                        </select>
+                                    </div>
+                                    <div class="d-flex align-items-center col-md-12 mb-3"><i class="bi bi-person-lines-fill me-2"></i><h6 class="fw-bold mb-0 ms-2">Tell us about yourself</h6></div>
+
+                                    <div class="col-md-6 mb-3">
+                                        <label for="gender" class="form-label">Gender</label>
+                                        <select class="form-select" id="gender" name="gender" required>
+                                            <option value="">Specify Gender</option>
+                                            <option value="Male" th:selected="${gender} == 'Male'">Male</option>
+                                            <option value="Female" th:selected="${gender} == 'Female'">Female</option>
+                                            <option value="Unspecified" th:selected="${gender} == 'Unspecified'">Unspecified</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="personalMessage" class="form-label">Personal Message</label>
+                                        <textarea class="form-control" id="personalMessage" name="personalMessage" maxlength="200" rows="2" th:text="${personalmessage}"></textarea>
+                                        <div class="form-text">What are you looking for on HRA?</div>
+                                    </div>
+                                    <div class="col-md-12 mb-3">
+                                        <label for="bio" class="form-label">Bio</label>
+                                        <textarea class="form-control" id="bio" name="bio" maxlength="1000" rows="4" required th:text="${bio}"></textarea>
+                                        <div class="form-text">Others will read this on your profile</div>
+                                    </div>
+                                    <div class="col-12">
+                                        <button type="submit" class="btn btn-primary">Update Profile</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+</main>
+
+<!-- Footer -->
+<footer class="bg-light py-3 mt-auto">
+    <div class="container-fluid text-center">
+        <span class="text-muted">&copy; 2025 HRA@MIRISTAN. All rights reserved.</span>
+    </div>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Sidebar toggle for mobile
+    document.getElementById('sidebarToggle').addEventListener('click', function() {
+        const sidebar = document.getElementById('sidebarMenu');
+        sidebar.classList.toggle('show');
+    });
+
+    // Optional: Close sidebar when clicking outside on mobile
+    document.addEventListener('click', function(e) {
+        const sidebar = document.getElementById('sidebarMenu');
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        if (window.innerWidth < 992 && sidebar.classList.contains('show')) {
+            if (!sidebar.contains(e.target) && e.target !== sidebarToggle) {
+                sidebar.classList.remove('show');
+            }
+        }
+    });
+</script>
+</body>
+</html>
